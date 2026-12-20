@@ -23,7 +23,8 @@ It's a plain HTML, CSS and JavaScript site with no frameworks, build step or dep
 ├── images/               Photos in WebP at 640, 1024 and 1536 px wide, plus share-card.jpg
 ├── favicon.svg           Browser tab icon
 ├── apple-touch-icon.png  Phone home-screen icon
-├── Documentation/        Project manual, including how to move to another computer
+├── Documentation/        Project manual (including how to move to another computer) and website brief
+├── case-study/           Portfolio page about this project
 ├── sitemap.xml           Page list and dates for search engines (update a page's date when it changes)
 └── robots.txt            Search engine instructions
 ```

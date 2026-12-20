@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service Line Kitchen Case Study | Outer Ring Designs</title>
+  <meta name="description" content="A concept website for a commercial kitchen repair company, built around one written repair-or-replace recommendation and one short request form.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --canvas: #F5F4EF; --ink: #202827; --muted: #4B5553; --rule: #D7DBD6; --action: #B6401C; }
+    * { box-sizing: border-box; margin: 0; }
+    body { background: #fff; color: var(--ink); font: 400 1.125rem/1.6 "Barlow", system-ui, sans-serif; }
+    img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+    h1, h2 { font-weight: 600; text-wrap: balance; }
+    h1 { font-size: 2.25rem; line-height: 1.1; }
+    h2 { font-size: 1.75rem; line-height: 1.2; }
+    .wrap { max-width: 72rem; margin: 0 auto; padding-inline: 1.25rem; }
+    .byline { padding-block: 1.25rem; font-weight: 600; }
+    .intro { padding-block: 2rem 2.5rem; }
+    .intro p { margin-top: 1.25rem; max-width: 40rem; }
+    .facts { margin-top: 2rem; display: grid; gap: 0.75rem; }
+    .facts dt { color: var(--muted); font-size: 1rem; }
+    .facts dd { font-weight: 600; }
+    .stage { background: var(--canvas); padding-block: 2rem; }
+    .stage .wrap { display: grid; gap: 1.25rem; }
+    .chapter { display: grid; gap: 1.5rem; padding-block: 3.5rem; }
+    .form-chapter { padding-block: 1rem; }
+    .chapter p + p { margin-top: 1rem; }
+    .copy { max-width: 40rem; }
+    figcaption { margin-top: 0.6rem; color: var(--muted); font-size: 1rem; }
+    .phone { max-width: 20rem; }
+    .choices { list-style: none; padding: 0; }
+    .choices li { padding-block: 1rem; border-top: 1px solid var(--rule); }
+    .choices strong { display: block; font-weight: 600; }
+    .palette { display: grid; grid-template-columns: 6fr 2fr 1fr; border: 1px solid var(--rule); }
+    .palette span { min-height: 7rem; }
+    .palette + .copy { margin-top: 1.5rem; }
+    @media (min-width: 960px) {
+      h1 { font-size: 3.5rem; }
+      .intro { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 4rem; align-items: end; padding-block: 3rem 3.5rem; }
+      .facts { margin: 0; }
+      .stage { padding-block: 4rem; }
+      .duo .wrap { grid-template-columns: minmax(0, 1fr) 17rem; gap: 2rem; align-items: end; }
+      .chapter { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 4rem; padding-block: 5.5rem; }
+      .form-chapter { padding-block: 0; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: center; }
+      .form-chapter h2 { margin-bottom: 1.25rem; }
+      .phone { justify-self: end; }
+    }
+    @media (max-width: 959px) { .form-chapter h2 { margin-bottom: 1.5rem; } .duo .phone { max-width: 14rem; } }
+  </style>
+</head>
+<body>
+  <p class="wrap byline">Outer Ring Designs</p>
+  <main>
+    <header class="wrap intro">
+      <div>
+        <h1>A repair website for the moment a kitchen stops working</h1>
+        <p>Service Line Kitchen Enterprise is a concept project: a fictional company that repairs commercial ovens, fryers and dishwashers for restaurants in Westchester County and the Bronx. We designed and built its website.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Project</dt><dd>Self-directed concept, 2026</dd></div>
+        <div><dt>Work</dt><dd>Content, design and development</dd></div>
+        <div><dt>Scope</dt><dd>Four pages and a request form</dd></div>
+        <div><dt>Built with</dt><dd>HTML, CSS and JavaScript</dd></div>
+      </dl>
+    </header>
+
+    <div class="stage duo">
+      <div class="wrap">
+        <img src="images/home-desktop.webp" srcset="images/home-desktop-1080.webp 1080w, images/home-desktop.webp 2160w" sizes="(min-width: 960px) 50rem, 100vw" width="2160" height="1350" alt="Service Line home page on desktop, with the heading Commercial kitchen equipment down? Get a clear plan for repair.">
+        <img class="phone" src="images/home-mobile.webp" width="780" height="1688" alt="The same home page on a phone, with a full-width Request Equipment Repair button">
+      </div>
+    </div>
+
+    <section class="wrap chapter">
+      <h2>The problem</h2>
+      <div class="copy">
+        <p>When a fryer quits, the person searching for help may be in the middle of a working day. They want to know whether you fix their equipment, whether you cover their area, and what happens next.</p>
+        <p>They also have a harder question: is this worth repairing at all? Service Line’s answer is a written recommendation that sets the repair beside a replacement before any work is approved. The site had to make that easy to grasp.</p>
+      </div>
+    </section>
+
+    <section class="stage">
+      <figure class="wrap">
+        <div>
+          <picture>
+            <source media="(max-width: 639px)" srcset="images/comparison-mobile.webp" width="780" height="1688">
+            <img src="images/comparison.webp" srcset="images/comparison-1080.webp 1080w, images/comparison.webp 2160w" sizes="(min-width: 1200px) 70rem, 100vw" width="2160" height="1350" loading="lazy" alt="Sample recommendation comparing a fryer repair with a replacement, showing cost, lead time and downtime for each">
+          </picture>
+          <figcaption>The sample recommendation on the home page. Its figures are made up, and the page labels them as an example.</figcaption>
+        </div>
+      </figure>
+    </section>
+
+    <section class="wrap chapter">
+      <h2>Show the paperwork</h2>
+      <div class="copy">
+        <p>It would have been easy to write “honest advice” and move on. Instead, the home page shows what a customer would actually receive: the diagnosis, two options side by side, and a recommendation with a reason.</p>
+        <p>The comparison covers cost, parts and downtime, because a kitchen loses money while it waits as well as when it pays the bill.</p>
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="wrap form-chapter chapter">
+        <div class="copy">
+          <h2>Five fields, then a phone call</h2>
+          <p>The form asks for the business name, ZIP code, equipment type, problem and callback number. Every page leads to it through the same button, which stays within reach on phones.</p>
+          <p>Mistakes are explained next to the field in plain words. Because the company is fictional, the form also says it is a demo and never pretends a request was sent.</p>
+        </div>
+        <img class="phone" src="images/form-mobile.webp" width="780" height="1688" loading="lazy" alt="Repair request form on a phone, with a notice that it is a demo">
+      </div>
+    </section>
+
+    <section class="wrap chapter">
+      <h2>One color with one job</h2>
+      <div>
+        <div class="palette" role="img" aria-label="Palette: mostly warm off-white, some near-black, a little rust">
+          <span style="background:#F5F4EF"></span><span style="background:#202827"></span><span style="background:#B6401C"></span>
+        </div>
+        <div class="copy">
+          <p>Warm off-white and near-black do most of the work. Rust is kept for the main button, links and small markers, so the next step is always easy to find.</p>
+          <p>Barlow, a sturdy sans serif, is used in two weights. There are no gradients or animations.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="stage">
+      <figure class="wrap">
+        <div>
+          <picture>
+            <source media="(max-width: 639px)" srcset="images/equipment-mobile.webp" width="780" height="1688">
+            <img src="images/equipment.webp" srcset="images/equipment-1080.webp 1080w, images/equipment.webp 2160w" sizes="(min-width: 1200px) 70rem, 100vw" width="2160" height="1350" loading="lazy" alt="Equipment page showing a technician repairing an oven, with a list of common problems">
+          </picture>
+          <figcaption>The Equipment page lists symptoms in a kitchen’s own terms, such as “Pilot won’t stay lit”.</figcaption>
+        </div>
+      </figure>
+    </section>
+
+    <section class="wrap chapter">
+      <h2>Details that hold up</h2>
+      <ul class="choices">
+        <li><strong>Readable in a bright kitchen</strong>Body text has a contrast ratio of 13.7 to 1, and button text 5.6 to 1. The WCAG AA minimum is 4.5.</li>
+        <li><strong>Lighter photos</strong>The Equipment page’s four photos went from 1.38 MB to about 500 KB at full size, and to 133 KB at the smallest.</li>
+        <li><strong>Nothing to maintain but the files</strong>The site has no framework, build step or database.</li>
+        <li><strong>Only claims the business could stand behind</strong>No invented reviews, response times or guarantees appear anywhere.</li>
+      </ul>
+    </section>
+
+    <section class="wrap chapter">
+      <h2>What we can’t claim</h2>
+      <div class="copy">
+        <p>This is a concept, so there are no customers or results to report. With a real company, we would connect the form, add a phone number, and track how many visitors start and finish a request.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
