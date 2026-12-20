@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service Line Kitchen Manual</title>
+  <script>
+    // Apply the saved text size before the page draws, so it doesn't jump
+    try {
+      var s = parseInt(localStorage.getItem('manual-service-line-kitchen-site-text-size'), 10);
+      if (s >= 14 && s <= 24) document.documentElement.style.fontSize = s + 'px';
+    } catch (e) {}
+  </script>
+  <style>
+    :root {
+      --color-rust: #b84a39;
+      --color-rust-dark: #963829;
+      --color-olive: #6b8e23;
+      --color-amber: #d97a38;
+      --color-banner-bg: #f3e8d8;
+      --color-banner-border: #e3d2b8;
+      --color-sidebar-bg: #fafafa;
+      --color-sidebar-border: #d6d6d6;
+      --color-row-divider: #e6e6e6;
+      --color-active-bg: #484848;
+      --color-active-text: #f5b942;
+      --color-text: #1c1c1c;
+      --color-text-muted: #555555;
+      --sidebar-width: 20rem;
+    }
+
+    html { font-size: 16px; }   /* base size; changed by the A− / A+ buttons */
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Text size control (top right) */
+    .text-size {
+      position: fixed;
+      top: 6px;
+      right: 10px;
+      z-index: 10;
+      display: flex;
+      border: 1px solid #c58d82;
+      border-radius: 2px;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+    .text-size button {
+      font-family: inherit;
+      font-size: 15px;            /* fixed: the control itself doesn't scale */
+      font-weight: 700;
+      line-height: 1;
+      color: var(--color-rust);
+      background: transparent;
+      border: none;
+      padding: 7px 11px;
+      cursor: pointer;
+    }
+    .text-size button + button { border-left: 1px solid #c58d82; }
+    .text-size button:hover:not(:disabled) { background: #fdf3f1; }
+    .text-size button:focus-visible { outline: 2px solid var(--color-amber); outline-offset: -2px; }
+    .text-size button:disabled { color: #bdbdbd; cursor: default; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--color-text);
+      background-color: #ffffff;
+    }
+
+    /* Two-column layout */
+    .doc-layout { display: flex; min-height: 100vh; }
+
+    /* Left Sidebar Navigation */
+    .sidebar {
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      background-color: var(--color-sidebar-bg);
+      border-right: 1px solid var(--color-sidebar-border);
+      user-select: none;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-title {
+      padding: 10px 12px;
+      background-color: var(--color-banner-bg);
+      border-bottom: 1px solid var(--color-banner-border);
+      font-size: 0.9063rem;
+      font-weight: 700;
+      color: var(--color-rust);
+      line-height: 1.3;
+    }
+
+    .sidebar-title small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+    }
+
+    .nav-tree, .nav-sublist { list-style: none; }
+    .nav-item { border-bottom: 1px solid var(--color-row-divider); }
+
+    .nav-link, .nav-summary {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 12px;
+      color: #2b2b2b;
+      text-decoration: none;
+      font-size: 0.9063rem;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .nav-link:hover, .nav-summary:hover { background-color: #efefef; }
+    .nav-summary { font-weight: 600; }
+
+    .nav-details > summary { list-style: none; }
+    .nav-details > summary::-webkit-details-marker { display: none; }
+
+    /* Tree Icons */
+    .icon-doc {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 14px; height: 14px; margin-top: 2px; flex-shrink: 0;
+      border: 1px solid #b5b5b5; background: #ffffff; color: #888888;
+      font-size: 0.5625rem; line-height: 1;
+    }
+    .icon-doc::before { content: "≡"; }
+
+    .icon-toggle {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 14px; height: 14px; margin-top: 2px; flex-shrink: 0;
+      border: 1px solid #c58d82; background: #fdf3f1; color: var(--color-rust);
+      font-size: 0.6875rem; font-weight: 700; line-height: 1;
+    }
+    .nav-details:not([open]) > summary .icon-toggle::before { content: "+"; }
+    .nav-details[open] > summary .icon-toggle::before { content: "−"; }
+
+    .icon-circle-arrow {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 15px; height: 15px; margin-top: 1px; flex-shrink: 0;
+      border-radius: 50%; background-color: var(--color-rust); color: #ffffff;
+      font-size: 0.5625rem; line-height: 1;
+    }
+    .icon-circle-arrow::before { content: "▸"; margin-left: 1px; }
+
+    .nav-sublist .nav-item { border-bottom: none; border-top: 1px solid var(--color-row-divider); }
+    .nav-sublist .nav-link { padding-left: 28px; background-color: #ffffff; }
+    .nav-sublist .nav-link:hover { background-color: #f3f3f3; }
+
+    .nav-item.is-active > .nav-link {
+      background-color: var(--color-active-bg);
+      color: var(--color-active-text);
+      font-weight: 600;
+    }
+    .nav-item.is-active > .nav-link .icon-doc { background-color: #666666; border-color: #999999; color: #ffffff; }
+
+    /* Right Main Content Area */
+    .main-content { flex: 1; min-width: 0; padding-bottom: 64px; }
+
+    .page { display: none; }
+    .page.is-current { display: block; }
+
+    /* Top Cream Header Banner */
+    .page-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      background-color: var(--color-banner-bg);
+      border-bottom: 1px solid var(--color-banner-border);
+      padding: 10px 120px 10px 24px;   /* right padding leaves room for A− / A+ */
+    }
+    .page-header h1 { font-size: 1.375rem; font-weight: 600; color: var(--color-rust); letter-spacing: 0.01em; }
+    .page-part { font-size: 0.8438rem; color: var(--color-text-muted); white-space: nowrap; }
+
+    .content-body { max-width: 58rem; padding: 24px 28px; }
+
+    .lead { font-size: 1rem; color: #262626; margin-bottom: 22px; max-width: 70ch; }
+    .content-body p + p { margin-top: 8px; }
+
+    /* Top-Level Step Blocks */
+    .step-row { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+    .step-num {
+      width: 36px; flex-shrink: 0;
+      font-size: 1.875rem; font-weight: 700; line-height: 1.05;
+      color: var(--color-rust); text-align: left;
+    }
+    .step-detail { flex: 1; min-width: 0; padding-top: 3px; }
+    .step-action { font-size: 1.0625rem; font-weight: 700; color: #111111; }
+    .step-text { font-size: 0.9688rem; color: #262626; margin-top: 4px; }
+
+    /* UI Labels & Path Separators */
+    .ui-label { font-weight: 700; color: #111111; }
+    .menu-arrow { display: inline-block; color: var(--color-amber); font-size: 0.8438rem; margin: 0 4px; vertical-align: middle; }
+
+    .path {
+      font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+      font-size: 0.875rem;
+      background-color: #fdf3f1;
+      border: 1px solid #ecd3cd;
+      padding: 0 4px;
+      border-radius: 2px;
+      color: var(--color-rust-dark);
+      overflow-wrap: anywhere;   /* long paths wrap instead of running off the page */
+    }
+
+    /* Inline Cross-Reference Links */
+    .xref-link {
+      display: inline-flex; align-items: center; gap: 4px; margin-left: 8px;
+      font-size: 0.9063rem; font-weight: 600; color: #222222; text-decoration: underline;
+    }
+    .xref-link:hover { color: var(--color-rust); }
+    .xref-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 14px; height: 14px; border-radius: 50%;
+      background-color: var(--color-rust); color: #ffffff; font-size: 0.5625rem; text-decoration: none;
+    }
+
+    /* Sub-bullets */
+    .sub-bullet-list { list-style: none; margin-top: 6px; padding-left: 2px; }
+    .sub-bullet-list li { position: relative; padding-left: 16px; margin-bottom: 4px; font-size: 0.9688rem; color: #262626; }
+    .sub-bullet-list li::before {
+      content: "•"; position: absolute; left: 2px; top: -1px;
+      color: var(--color-amber); font-size: 1rem; line-height: 1.2;
+    }
+
+    /* Dark file / code box (based on the device screen preview) */
+    .file-box {
+      max-width: 100%;
+      margin: 12px 0 16px 0;
+      background-color: #1e1e1e;
+      border: 2px solid #3a3a3a;
+      border-radius: 2px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .file-box-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: linear-gradient(to bottom, #4c4c4c, #2f2f2f);
+      padding: 4px 8px;
+      font-family: Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 0.75rem; color: #ffffff;
+      border-bottom: 1px solid #111111;
+    }
+    .copy-btn {
+      background: transparent; border: 1px solid #777777; color: #dddddd;
+      font-family: inherit; font-size: 0.7188rem; padding: 1px 7px; cursor: pointer; border-radius: 2px;
+    }
+    .copy-btn:hover { border-color: #d99b38; color: #ffffff; }
+    .file-box pre {
+      margin: 0; padding: 10px 12px; overflow-x: auto;
+      background-color: #181818; color: #e6e6e6;
+      font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+      font-size: 0.8438rem; line-height: 1.55;
+    }
+
+    /* Option Definition List */
+    .option-defs { margin: 12px 0 22px 0; }
+    .option-def-item { margin-bottom: 14px; }
+    .option-def-title { font-weight: 700; font-size: 0.9688rem; color: #111111; }
+    .option-def-desc { font-size: 0.9688rem; color: #262626; }
+
+    /* Branched Sub-Procedures */
+    .sub-procedure { margin: 22px 0 26px 0; }
+    .sub-procedure-title {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 1.0625rem; font-weight: 700; color: var(--color-rust); margin-bottom: 14px;
+    }
+    .sub-procedure-title::before { content: "▪"; font-size: 1rem; line-height: 1; color: var(--color-rust); }
+
+    .sub-step-row { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; padding-left: 8px; }
+    .sub-step-num { width: 22px; flex-shrink: 0; font-size: 1.375rem; font-weight: 700; line-height: 1.1; color: var(--color-rust); }
+    .sub-step-detail { flex: 1; min-width: 0; padding-top: 2px; }
+
+    /* NOTE / IMPORTANT / TIP callouts */
+    .note-block { margin: 12px 0 16px 0; }
+    .note-label {
+      display: block; font-size: 0.9063rem; font-weight: 700; color: var(--color-olive);
+      text-transform: uppercase; margin-bottom: 2px;
+    }
+    .note-highlight { font-size: 0.9688rem; font-weight: 700; color: var(--color-olive); margin-bottom: 4px; }
+    .note-block.is-important .note-label, .note-block.is-important .note-highlight { color: var(--color-rust); }
+    .note-block.is-tip .note-label, .note-block.is-tip .note-highlight { color: var(--color-amber); }
+
+    /* Tables */
+    .data-table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 0.9063rem; }
+    .data-table th {
+      text-align: left; background-color: var(--color-banner-bg); color: var(--color-rust);
+      border: 1px solid var(--color-banner-border); padding: 6px 8px; font-weight: 700;
+    }
+    .data-table td { border: 1px solid var(--color-row-divider); padding: 6px 8px; vertical-align: top; }
+
+    /* Checklist */
+    .checklist { list-style: none; margin: 6px 0 18px; }
+    .checklist li { border-bottom: 1px solid var(--color-row-divider); }
+    .checklist label { display: flex; gap: 10px; align-items: flex-start; padding: 6px 4px; font-size: 0.9688rem; cursor: pointer; }
+    .checklist input { margin-top: 3px; accent-color: var(--color-rust); }
+    .checklist input:checked + span { color: #8a8a8a; text-decoration: line-through; }
+    .btn-reset {
+      background: #ffffff; border: 1px solid #c58d82; color: var(--color-rust);
+      font: inherit; font-size: 0.8438rem; font-weight: 600; padding: 4px 10px; cursor: pointer;
+    }
+    .btn-reset:hover { background: #fdf3f1; }
+
+    /* Prev / next pager */
+    .pager {
+      display: flex; justify-content: space-between; gap: 16px;
+      margin-top: 34px; padding-top: 14px; border-top: 1px solid var(--color-row-divider);
+    }
+    .pager a { color: #222222; font-size: 0.9063rem; font-weight: 600; text-decoration: underline; }
+    .pager a:hover { color: var(--color-rust); }
+    .pager small { display: block; font-weight: 400; color: var(--color-text-muted); text-decoration: none; }
+    .pager .next { text-align: right; margin-left: auto; }
+
+    /* Responsive Stacking */
+    @media (max-width: 768px) {
+      .doc-layout { flex-direction: column; }
+      .sidebar {
+        width: 100%; height: auto; max-height: 45vh; position: static;
+        border-right: none; border-bottom: 1px solid var(--color-sidebar-border);
+      }
+      .content-body { padding: 18px 16px; }
+      .sidebar-title { padding-right: 100px; }   /* room for A− / A+ on small screens */
+      .page-header { flex-direction: column; gap: 2px; }
+    }
+
+    /* Print: show every page in order */
+    @media print {
+      .sidebar, .pager, .copy-btn, .text-size { display: none; }
+      .page { display: block !important; page-break-after: always; }
+      .file-box pre { white-space: pre-wrap; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="text-size" role="group" aria-label="Text size">
+    <button type="button" id="text-smaller" aria-label="Smaller text" title="Smaller text">A−</button>
+    <button type="button" id="text-larger" aria-label="Larger text" title="Larger text">A+</button>
+  </div>
+
+  <div class="doc-layout">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" aria-label="Manual navigation">
+      <div class="sidebar-title">Service Line Kitchen Manual<small>Last updated 2026-12-19</small></div>
+      <ul class="nav-tree">
+        <li class="nav-item">
+          <details class="nav-details" open>
+            <summary class="nav-summary"><span class="icon-toggle" aria-hidden="true"></span><span>About</span></summary>
+            <ul class="nav-sublist">
+              <li class="nav-item"><a href="#overview" class="nav-link"><span class="icon-doc" aria-hidden="true"></span><span>Overview</span></a></li>
+              <li class="nav-item"><a href="#features" class="nav-link"><span class="icon-doc" aria-hidden="true"></span><span>Pages and Features</span></a></li>
+              <li class="nav-item"><a href="#folders" class="nav-link"><span class="icon-doc" aria-hidden="true"></span><span>Folder Structure</span></a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="nav-item">
+          <details class="nav-details">
+            <summary class="nav-summary"><span class="icon-toggle" aria-hidden="true"></span><span>Running the Project</span></summary>
+            <ul class="nav-sublist">
+              <li class="nav-item"><a href="#quick-start" class="nav-link"><span class="icon-doc" aria-hidden="true"></span><span>Running It Locally</span></a></li>
+              <li class="nav-item"><a href="#configuration" class="nav-link"><span class="icon-doc" aria-hidden="true"></span><span>Configuration</span></a></li>
+              <li class="nav-item"><a href="#database" class="nav-link"><span class="icon-doc" aria-hidden="true"></span><span>Database</span></a></li>
+              <li class="nav-item"><a href="#dependencies" class="nav-link"><span class="icon-doc" aria-hidden="true"></span><span>Dependencies</span></a></li>
+              <li class="nav-item"><a href="#editing" class="nav-link"><span class="icon-doc" aria-hidden="true"></span><span>Editing Content</span></a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="nav-item">
+          <details class="nav-details">
+            <summary class="nav-summary"><span class="icon-toggle" aria-hidden="true"></span><span>Moving and Publishing</span></summary>
+            <ul class="nav-sublist">
+              <li class="nav-item"><a href="#migration" class="nav-link"><span class="icon-doc" aria-hidden="true"></span><span>Migration Plan</span></a></li>
+              <li class="nav-item"><a href="#deployment" class="nav-link"><span class="icon-doc" aria-hidden="true"></span><span>Deployment</span></a></li>
+            </ul>
+          </details>
+        </li>
+        <li class="nav-item"><a href="#troubleshooting" class="nav-link"><span class="icon-circle-arrow" aria-hidden="true"></span><span>Troubleshooting</span></a></li>
+        <li class="nav-item"><a href="#changelog" class="nav-link"><span class="icon-circle-arrow" aria-hidden="true"></span><span>Changelog</span></a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+
+      <section class="page" id="overview" data-part="About">
+        <header class="page-header"><h1>Overview</h1><span class="page-part">About</span></header>
+        <article class="content-body">
+<p class="lead">The website for Service Line Kitchen Enterprise, which repairs commercial kitchen equipment for restaurants in Westchester County and the Bronx. Visitors should do one thing: request a repair.</p><div class="option-defs"><div class="option-def-item"><div class="option-def-title">Live address</div><p class="option-def-desc">Not decided yet. <span class="path">https://www.example.com</span> is a stand-in used in a few files until the real address is known.</p></div><div class="option-def-item"><div class="option-def-title">Project folder</div><p class="option-def-desc"><span class="path">C:\dev\service-line-kitchen-site</span></p></div><div class="option-def-item"><div class="option-def-title">Code repository</div><p class="option-def-desc"><span class="path">https://github.com/outerringdesigns/service-line-kitchen-enterprise.git</span> (branch <span class="path">main</span>)</p></div><div class="option-def-item"><div class="option-def-title">Stack</div><p class="option-def-desc">HTML, CSS and JavaScript. No frameworks, build step or database.</p></div><div class="option-def-item"><div class="option-def-title">Hosting</div><p class="option-def-desc">Not decided yet.</p></div><div class="option-def-item"><div class="option-def-title">Current state</div><p class="option-def-desc">All pages are built. The repair request form is a demo: it checks entries but sends nothing, and says so. No phone number or address has been supplied yet.</p></div></div>
+        </article>
+      </section>
+
+      <section class="page" id="features" data-part="About">
+        <header class="page-header"><h1>Pages and Features</h1><span class="page-part">About</span></header>
+        <article class="content-body">
+<p class="lead">Every page and feature, what it's for, and where its code lives.</p><table class="data-table"><thead><tr><th>Page / feature</th><th>Address</th><th>Its job</th><th>Files</th></tr></thead><tbody><tr><td>Home</td><td><span class="path">/</span></td><td>Explains the service and holds the repair request form</td><td><span class="path">index.html</span></td></tr><tr><td>Equipment</td><td><span class="path">/equipment.html</span></td><td>Equipment repaired, common problems, what to include in a request</td><td><span class="path">equipment.html</span></td></tr><tr><td>Service Area</td><td><span class="path">/service-area.html</span></td><td>Areas served, how coverage is confirmed, questions and answers</td><td><span class="path">service-area.html</span></td></tr><tr><td>Our Process</td><td><span class="path">/process.html</span></td><td>The four repair steps and the written recommendation</td><td><span class="path">process.html</span></td></tr><tr><td>Page not found</td><td><span class="path">/404.html</span></td><td>Sends visitors with a wrong link back to the main pages</td><td><span class="path">404.html</span></td></tr><tr><td>Repair request form</td><td><span class="path">/#request</span></td><td>Checks the entries. Demo only until it is connected</td><td><span class="path">index.html</span>, <span class="path">script.js</span></td></tr><tr><td>Mobile menu and sticky button</td><td>All pages</td><td>Navigation and repair button on small screens</td><td><span class="path">script.js</span></td></tr><tr><td>Search engine details</td><td>All pages</td><td>Titles, descriptions, link previews, business data (Home) and breadcrumb data (inner pages)</td><td>The HTML pages, <span class="path">sitemap.xml</span>, <span class="path">robots.txt</span></td></tr></tbody></table>
+        </article>
+      </section>
+
+      <section class="page" id="folders" data-part="About">
+        <header class="page-header"><h1>Folder Structure</h1><span class="page-part">About</span></header>
+        <article class="content-body">
+<p class="lead">What each folder and important file is for.</p><div class="file-box"><div class="file-box-header"><span>C:\dev\service-line-kitchen-site</span><button class="copy-btn" type="button">Copy</button></div>
+<pre>service-line-kitchen-site\
+├─ Documentation\
+│  └─ service-line-kitchen-site_manual.html   ← this manual
+├─ images\                 ← photos used by the site (WebP, up to 3 sizes each) and share-card.jpg
+├─ image-originals\        ← full-size source photos (not in git)
+├─ index.html              ← Home
+├─ equipment.html          ← Equipment
+├─ service-area.html       ← Service Area
+├─ process.html            ← Our Process
+├─ 404.html                ← Page not found
+├─ styles.css              ← all styles
+├─ script.js               ← menu, sticky button, form
+├─ favicon.svg             ← browser tab icon
+├─ apple-touch-icon.png    ← phone home-screen icon
+├─ sitemap.xml             ← page list and dates for search engines
+├─ robots.txt              ← search engine instructions
+├─ README.md               ← short summary for GitHub
+├─ image-prompts.md        ← prompts used to make the photos (not in git)
+├─ service-line-site.zip   ← download copy of the site (not in git)
+└─ .claude\                ← Claude Code settings (not in git)</pre></div>
+        </article>
+      </section>
+
+      <section class="page" id="quick-start" data-part="Running the Project">
+        <header class="page-header"><h1>Running It Locally</h1><span class="page-part">Running the Project</span></header>
+        <article class="content-body">
+<p class="lead">How to start the project on this computer and see it in a browser.</p><div class="step-row"><div class="step-num">1</div><div class="step-detail"><p class="step-action">Start the local server.</p><div class="file-box"><div class="file-box-header"><span>PowerShell</span><button class="copy-btn" type="button">Copy</button></div>
+<pre>cd C:\dev\service-line-kitchen-site
+python -m http.server 8000</pre></div><div class="note-block"><span class="note-label">IF IT WORKED:</span><ul class="sub-bullet-list"><li>A line starting with <span class="path">Serving HTTP on</span> appears. Leave the window open.</li></ul></div><div class="note-block is-important"><span class="note-label">IF IT DIDN'T WORK:</span><ul class="sub-bullet-list"><li><span class="ui-label">The term 'python' is not recognized:</span> Python isn't installed, or wasn't added to PATH. Install it from python.org and tick "Add python.exe to PATH", then open a new PowerShell window.</li></ul></div></div></div><div class="step-row"><div class="step-num">2</div><div class="step-detail"><p class="step-action">Open <span class="path">http://localhost:8000</span> in your browser.</p><div class="note-block"><span class="note-label">IF IT WORKED:</span><ul class="sub-bullet-list"><li>The Home page shows the heading "Kitchen equipment down? Get a clear plan for repair."</li></ul></div><div class="note-block is-important"><span class="note-label">IF IT DIDN'T WORK:</span><ul class="sub-bullet-list"><li><span class="ui-label">An older copy of the site appears:</span> another server is already using that address. Start this one on a different number, such as 8001, and open that address instead.</li><li><span class="ui-label">A photo is missing once:</span> reload the page. See <a href="#troubleshooting" class="xref-link"><span class="xref-badge" aria-hidden="true">▸</span>Troubleshooting</a></li></ul></div></div></div><div class="step-row"><div class="step-num">3</div><div class="step-detail"><p class="step-action">Stop the server when you're done.</p><p class="step-text">Press <span class="ui-label">&lt;Ctrl&gt;</span> + <span class="ui-label">&lt;C&gt;</span> in the PowerShell window.</p></div></div>
+        </article>
+      </section>
+
+      <section class="page" id="configuration" data-part="Running the Project">
+        <header class="page-header"><h1>Configuration</h1><span class="page-part">Running the Project</span></header>
+        <article class="content-body">
+<p class="lead">Settings the project uses, and where they live.</p><table class="data-table"><thead><tr><th>Setting</th><th>Where</th><th>What it's for</th><th>Example (not real)</th></tr></thead><tbody><tr><td><span class="path">SUBMIT_ENDPOINT</span></td><td><span class="path">script.js</span></td><td>Where the form sends requests. <span class="path">null</span> means demo mode</td><td><span class="path">https://formspree.io/f/your-form-id</span></td></tr><tr><td>Site address</td><td><span class="path">sitemap.xml</span>, <span class="path">robots.txt</span>, and the link preview image and business data in the HTML pages</td><td>Tells search engines and link previews where the site lives</td><td><span class="path">https://www.example.com</span></td></tr></tbody></table><div class="note-block is-important"><span class="note-label">IMPORTANT:</span><ul class="sub-bullet-list"><li>Everything in <span class="path">script.js</span> is visible to visitors. Never put a password or secret key in it.</li></ul></div>
+        </article>
+      </section>
+
+      <section class="page" id="database" data-part="Running the Project">
+        <header class="page-header"><h1>Database</h1><span class="page-part">Running the Project</span></header>
+        <article class="content-body">
+<p class="lead">Not used in this project.</p>
+        </article>
+      </section>
+
+      <section class="page" id="dependencies" data-part="Running the Project">
+        <header class="page-header"><h1>Dependencies</h1><span class="page-part">Running the Project</span></header>
+        <article class="content-body">
+<p class="lead">The site needs only a web browser. These tools are for working on it, with the versions on this computer.</p><table class="data-table"><thead><tr><th>Software</th><th>Version</th><th>Why it's needed</th><th>How to check it</th></tr></thead><tbody><tr><td>Python</td><td>3.14.0</td><td>Runs the local server</td><td><span class="path">python --version</span></td></tr><tr><td>Git</td><td>2.55.0.windows.4</td><td>Keeps history and uploads to GitHub</td><td><span class="path">git --version</span></td></tr><tr><td>ffmpeg</td><td>N-127021-ge0c94b2d1c-20260930</td><td>Only for replacing photos</td><td><span class="path">ffmpeg -version</span></td></tr><tr><td>Barlow font</td><td>Loaded online from Google Fonts</td><td>Site text. A system font is used if it can't load</td><td>Nothing to install</td></tr></tbody></table>
+        </article>
+      </section>
+
+      <section class="page" id="editing" data-part="Running the Project">
+        <header class="page-header"><h1>Editing Content</h1><span class="page-part">Running the Project</span></header>
+        <article class="content-body">
+<p class="lead">How to change the site's text and photos.</p><section class="sub-procedure"><h2 class="sub-procedure-title">Change text</h2><div class="step-row"><div class="step-num">1</div><div class="step-detail"><p class="step-action">Open the page's HTML file in a text editor and edit the words between the tags.</p><p class="step-text">The file for each page is listed here:<a href="#features" class="xref-link"><span class="xref-badge" aria-hidden="true">▸</span>Pages and Features</a></p><div class="note-block is-important"><span class="note-label">IF IT DIDN'T WORK:</span><ul class="sub-bullet-list"><li><span class="ui-label">The layout breaks:</span> a tag was probably deleted. Undo, and change only the words.</li></ul></div></div></div><div class="step-row"><div class="step-num">2</div><div class="step-detail"><p class="step-action">Keep the search text short.</p><p class="step-text">Page titles: 60 characters or fewer. Descriptions: 155 or fewer. Each also appears in a matching <span class="path">og:title</span> or <span class="path">og:description</span> line, so change both.</p></div></div><div class="step-row"><div class="step-num">3</div><div class="step-detail"><p class="step-action">Update the page's date in <span class="path">sitemap.xml</span>.</p><p class="step-text">Change the <span class="path">&lt;lastmod&gt;</span> date for that page, written as year-month-day.</p><div class="note-block"><span class="note-label">IF IT WORKED:</span><ul class="sub-bullet-list"><li>Reloading the page with <span class="ui-label">&lt;Ctrl&gt;</span> + <span class="ui-label">&lt;F5&gt;</span> shows the new text.</li></ul></div></div></div></section><section class="sub-procedure"><h2 class="sub-procedure-title">Replace a photo</h2><div class="step-row"><div class="step-num">1</div><div class="step-detail"><p class="step-action">Make three sizes of a 3:2 photo. This example replaces the oven photo.</p><div class="file-box"><div class="file-box-header"><span>PowerShell</span><button class="copy-btn" type="button">Copy</button></div>
+<pre>cd C:\dev\service-line-kitchen-site
+foreach ($w in 640, 1024, 1536) { ffmpeg -y -i new-photo.jpg -vf &quot;scale=${w}:-2&quot; -c:v libwebp -q:v 80 &quot;images/oven-repair-$w.webp&quot; }</pre></div><div class="note-block"><span class="note-label">IF IT WORKED:</span><ul class="sub-bullet-list"><li>The three files in <span class="path">images</span> have today's date.</li></ul></div><div class="note-block is-important"><span class="note-label">IF IT DIDN'T WORK:</span><ul class="sub-bullet-list"><li><span class="ui-label">The photo looks blocky:</span> check the command uses <span class="path">-q:v 80</span>, not <span class="path">-quality</span>.</li></ul></div></div></div><div class="step-row"><div class="step-num">2</div><div class="step-detail"><p class="step-action">Update the photo's <span class="path">alt</span> text in the HTML to describe the new picture.</p></div></div><p class="step-text">The Home photo is square and has two files: <span class="path">technician-fryer-repair.webp</span> (1254 px) and <span class="path">technician-fryer-repair-640.webp</span>.</p></section><div class="note-block is-important"><span class="note-label">IMPORTANT:</span><ul class="sub-bullet-list"><li>Don't add reviews, certifications, guarantees, prices, response times, 24/7 claims or addresses unless they are true and supplied by the business.</li></ul></div>
+        </article>
+      </section>
+
+      <section class="page" id="migration" data-part="Moving and Publishing">
+        <header class="page-header"><h1>Migration Plan</h1><span class="page-part">Moving and Publishing</span></header>
+        <article class="content-body">
+<p class="lead">How to move this project to a different computer. There is no database, so it comes down to copying files and installing the tools.</p><section class="sub-procedure"><h2 class="sub-procedure-title">On the old computer</h2><div class="step-row"><div class="step-num">1</div><div class="step-detail"><p class="step-action">Make sure everything is committed and uploaded.</p><div class="file-box"><div class="file-box-header"><span>PowerShell</span><button class="copy-btn" type="button">Copy</button></div>
+<pre>cd C:\dev\service-line-kitchen-site
+git status
+git push</pre></div><div class="note-block"><span class="note-label">IF IT WORKED:</span><ul class="sub-bullet-list"><li><span class="path">nothing to commit, working tree clean</span> appears, then <span class="path">Everything up-to-date</span> or a list of uploaded changes.</li></ul></div><div class="note-block is-important"><span class="note-label">IF IT DIDN'T WORK:</span><ul class="sub-bullet-list"><li><span class="ui-label">Changes are listed in red:</span> commit them first, then run the commands again.</li></ul></div></div></div><div class="step-row"><div class="step-num">2</div><div class="step-detail"><p class="step-action">Copy the items that aren't in git to a USB drive or network share.</p><ul class="sub-bullet-list"><li><span class="path">image-originals</span> folder</li><li><span class="path">image-prompts.md</span></li><li><span class="path">service-line-site.zip</span> (optional)</li><li><span class="path">.claude</span> folder (optional)</li></ul></div></div></section><section class="sub-procedure"><h2 class="sub-procedure-title">On the new computer</h2><div class="step-row"><div class="step-num">1</div><div class="step-detail"><p class="step-action">Install Python and Git, plus ffmpeg if you'll replace photos.</p><p class="step-text">Get them from python.org, git-scm.com and ffmpeg.org. Tick "Add python.exe to PATH" when installing Python.<a href="#dependencies" class="xref-link"><span class="xref-badge" aria-hidden="true">▸</span>Dependencies</a></p><div class="note-block"><span class="note-label">IF IT WORKED:</span><ul class="sub-bullet-list"><li><span class="path">python --version</span> and <span class="path">git --version</span> each show a version number.</li></ul></div><div class="note-block is-important"><span class="note-label">IF IT DIDN'T WORK:</span><ul class="sub-bullet-list"><li><span class="ui-label">The term 'python' is not recognized:</span> Python isn't installed, or wasn't added to PATH. Install it from python.org and tick "Add python.exe to PATH", then open a new PowerShell window.</li></ul></div></div></div><div class="step-row"><div class="step-num">2</div><div class="step-detail"><p class="step-action">Download the project.</p><div class="file-box"><div class="file-box-header"><span>PowerShell</span><button class="copy-btn" type="button">Copy</button></div>
+<pre>New-Item -ItemType Directory -Force C:\dev
+cd C:\dev
+git clone https://github.com/outerringdesigns/service-line-kitchen-enterprise.git service-line-kitchen-site</pre></div><div class="note-block"><span class="note-label">IF IT WORKED:</span><ul class="sub-bullet-list"><li>The folder <span class="path">C:\dev\service-line-kitchen-site</span> exists and contains <span class="path">index.html</span>.</li></ul></div><div class="note-block is-important"><span class="note-label">IF IT DIDN'T WORK:</span><ul class="sub-bullet-list"><li><span class="ui-label">Repository not found:</span> sign in to the GitHub account that has access, then try again.</li></ul></div></div></div><div class="step-row"><div class="step-num">3</div><div class="step-detail"><p class="step-action">Copy the items from the USB drive or network share into that folder.</p></div></div><div class="step-row"><div class="step-num">4</div><div class="step-detail"><p class="step-action">Start the site.</p><a href="#quick-start" class="xref-link"><span class="xref-badge" aria-hidden="true">▸</span>Running It Locally</a></div></div><div class="step-row"><div class="step-num">5</div><div class="step-detail"><p class="step-action">Check the move worked.</p><div class="note-block"><span class="note-label">IF IT WORKED:</span><ul class="sub-bullet-list"><li>All four pages open from the menu and show their photos.</li><li>Submitting the form empty shows an error under each field.</li><li>The browser console (<span class="ui-label">&lt;F12&gt;</span>) shows no errors.</li></ul></div></div></div></section>
+        </article>
+      </section>
+
+      <section class="page" id="deployment" data-part="Moving and Publishing">
+        <header class="page-header"><h1>Deployment</h1><span class="page-part">Moving and Publishing</span></header>
+        <article class="content-body">
+<p class="lead">How changes go from this computer to the live site. The host is not decided yet, so only the upload to GitHub is covered.</p><section class="sub-procedure"><h2 class="sub-procedure-title">Before the first launch</h2><ul class="checklist" data-group="project"><li><label><input type="checkbox" data-key="domain"><span>Replace <span class="path">https://www.example.com</span> with the real address in <span class="path">sitemap.xml</span>, <span class="path">robots.txt</span> and the four HTML pages</span></label></li><li><label><input type="checkbox" data-key="canonical"><span>Add a canonical tag to each of the four pages</span></label></li><li><label><input type="checkbox" data-key="form"><span>Connect the form and send a test request</span></label></li><li><label><input type="checkbox" data-key="phone"><span>Add the business phone number</span></label></li><li><label><input type="checkbox" data-key="privacy"><span>Confirm the privacy note under the form is accurate</span></label></li><li><label><input type="checkbox" data-key="photos"><span>Decide whether to replace the AI-generated photos with real ones</span></label></li></ul><button type="button" class="btn-reset" id="reset-checklist">Clear checklist</button></section><section class="sub-procedure"><h2 class="sub-procedure-title">Upload changes to GitHub</h2><div class="step-row"><div class="step-num">1</div><div class="step-detail"><p class="step-action">Commit and push.</p><div class="file-box"><div class="file-box-header"><span>PowerShell</span><button class="copy-btn" type="button">Copy</button></div>
+<pre>cd C:\dev\service-line-kitchen-site
+git add .
+git commit -m &quot;Describe the change&quot;
+git push</pre></div><div class="note-block"><span class="note-label">IF IT WORKED:</span><ul class="sub-bullet-list"><li>The last line shows <span class="path">main -&gt; main</span>.</li></ul></div><div class="note-block is-important"><span class="note-label">IF IT DIDN'T WORK:</span><ul class="sub-bullet-list"><li><span class="ui-label">Updates were rejected:</span> GitHub has newer changes. Run <span class="path">git pull</span>, then <span class="path">git push</span> again.</li></ul></div></div></div></section>
+        </article>
+      </section>
+
+      <section class="page" id="troubleshooting" data-part="Reference">
+        <header class="page-header"><h1>Troubleshooting</h1><span class="page-part">Reference</span></header>
+        <article class="content-body">
+<p class="lead">Problems that have come up in this project, and how they were fixed.</p><div class="option-defs"><div class="option-def-item"><div class="option-def-title">The preview shows an older copy of the site</div><p class="option-def-desc">Cause: the preview settings pointed to the project's previous folder. Fix: in <span class="path">.claude\launch.json</span>, set the folder to <span class="path">C:\\dev\\service-line-kitchen-site</span> and restart the preview.</p></div><div class="option-def-item"><div class="option-def-title">A photo is missing on one load, then appears (ERR_CONNECTION_RESET)</div><p class="option-def-desc">Cause: Python's small test server sometimes drops a connection. The photo files are fine. Fix: reload the page.</p></div><div class="option-def-item"><div class="option-def-title">New photos look blocky</div><p class="option-def-desc">Cause: ffmpeg ignored the <span class="path">-quality</span> setting. Fix: use <span class="path">-q:v 80</span>.</p></div></div>
+        </article>
+      </section>
+
+      <section class="page" id="changelog" data-part="Reference">
+        <header class="page-header"><h1>Changelog</h1><span class="page-part">Reference</span></header>
+        <article class="content-body">
+<p class="lead">Every change to the project, newest first.</p><table class="data-table"><thead><tr><th>Date</th><th>Change</th><th>Manual pages updated</th></tr></thead><tbody><tr><td>2026-12-19</td><td>Shortened page descriptions and the Home and Service Area titles. Added breadcrumb data to the inner pages and dates to the sitemap. Manual created.</td><td>All</td></tr><tr><td>2026-11-24</td><td>Project added to git. README added.</td><td>Before this manual</td></tr></tbody></table>
+        </article>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+      var links = Array.prototype.slice.call(document.querySelectorAll('.sidebar a.nav-link'));
+
+      // Prev / next links at the bottom of each page
+      pages.forEach(function (page, i) {
+        var pager = document.createElement('nav');
+        pager.className = 'pager';
+        pager.setAttribute('aria-label', 'Page navigation');
+        if (i > 0) pager.appendChild(makeLink(pages[i - 1], 'prev', '‹ Previous'));
+        if (i < pages.length - 1) pager.appendChild(makeLink(pages[i + 1], 'next', 'Next ›'));
+        page.querySelector('.content-body').appendChild(pager);
+      });
+
+      function makeLink(target, cls, label) {
+        var a = document.createElement('a');
+        a.href = '#' + target.id;
+        a.className = cls;
+        a.innerHTML = '<small>' + label + '</small>' + target.querySelector('h1').textContent;
+        return a;
+      }
+
+      function show() {
+        var id = location.hash.slice(1);
+        var page = document.getElementById(id);
+        if (!page || !page.classList.contains('page')) page = pages[0];
+        pages.forEach(function (p) { p.classList.toggle('is-current', p === page); });
+        links.forEach(function (a) {
+          var on = a.getAttribute('href') === '#' + page.id;
+          a.parentElement.classList.toggle('is-active', on);
+          if (on) {
+            a.setAttribute('aria-current', 'page');
+            var d = a.closest('details');
+            if (d) d.open = true;
+          } else {
+            a.removeAttribute('aria-current');
+          }
+        });
+        document.title = page.querySelector('h1').textContent + ' — Service Line Kitchen Manual';
+        window.scrollTo(0, 0);
+      }
+
+      window.addEventListener('hashchange', show);
+      show();
+
+      // Text size: A− / A+ in steps from 14px to 24px, default 16px, saved per browser
+      var SIZES = [14, 15, 16, 17, 18, 20, 22, 24];
+      var SIZE_KEY = 'manual-service-line-kitchen-site-text-size';
+      var smaller = document.getElementById('text-smaller');
+      var larger = document.getElementById('text-larger');
+      var sizeIndex = SIZES.indexOf(16);
+      try {
+        var saved = SIZES.indexOf(parseInt(localStorage.getItem(SIZE_KEY), 10));
+        if (saved !== -1) sizeIndex = saved;
+      } catch (e) {}
+
+      function applySize(keepPlace) {
+        // Remember what's at the top of the screen so we stay on it
+        // (the same relative point inside it stays at the same spot on screen)
+        var anchor = null, ratio = 0, LINE = 80;
+        if (keepPlace && window.scrollY > 0) {
+          var main = document.querySelector('.main-content').getBoundingClientRect();
+          anchor = document.elementFromPoint(main.left + 60, LINE);
+          if (anchor) {
+            var r = anchor.getBoundingClientRect();
+            ratio = r.height ? (LINE - r.top) / r.height : 0;
+          }
+        }
+        document.documentElement.style.fontSize = SIZES[sizeIndex] + 'px';
+        smaller.disabled = sizeIndex === 0;
+        larger.disabled = sizeIndex === SIZES.length - 1;
+        if (anchor) {
+          var r2 = anchor.getBoundingClientRect();
+          window.scrollBy(0, r2.top + ratio * r2.height - LINE);
+        }
+      }
+
+      function changeSize(step) {
+        var next = sizeIndex + step;
+        if (next < 0 || next >= SIZES.length) return;
+        sizeIndex = next;
+        try { localStorage.setItem(SIZE_KEY, String(SIZES[sizeIndex])); } catch (e) {}
+        applySize(true);
+      }
+
+      smaller.addEventListener('click', function () { changeSize(-1); });
+      larger.addEventListener('click', function () { changeSize(1); });
+      applySize(false);
+
+      // Copy buttons
+      document.querySelectorAll('.copy-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var text = btn.closest('.file-box').querySelector('pre').textContent;
+          var done = function () {
+            btn.textContent = 'Copied';
+            setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+          } else { fallback(text); done(); }
+        });
+      });
+
+      function fallback(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      // Checklist saved in this browser
+      var KEY = 'manual-service-line-kitchen-site-checklist';
+      var state = {};
+      try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+      var boxes = document.querySelectorAll('.checklist input[type="checkbox"]');
+      boxes.forEach(function (box) {
+        box.checked = !!state[box.dataset.key];
+        box.addEventListener('change', function () {
+          state[box.dataset.key] = box.checked;
+          try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+        });
+      });
+      var resetBtn = document.getElementById('reset-checklist');
+      if (resetBtn) resetBtn.addEventListener('click', function () {
+        document.querySelectorAll('.checklist[data-group="project"] input').forEach(function (box) {
+          box.checked = false;
+          delete state[box.dataset.key];
+        });
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>
